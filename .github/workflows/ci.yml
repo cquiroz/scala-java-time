@@ -88,6 +88,13 @@ jobs:
           distribution: corretto
           java-version: 11
 
+      - name: Upgrade LLVM on Windows
+        if: contains(runner.os, 'windows')
+        shell: bash
+        run: |
+          choco upgrade llvm -y --no-progress
+          clang --version
+
       - name: Check that workflows are up to date
         shell: bash
         run: ./sbt githubWorkflowCheck

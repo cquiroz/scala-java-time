@@ -28,6 +28,13 @@ ThisBuild / githubWorkflowBuildPreamble += WorkflowStep.Use(
   cond = Some("matrix.project == 'rootNative' && matrix.scala != '3'")
 )
 
+// The windows-latest MSVC STL requires Clang 22+, newer than the runner's bundled LLVM
+ThisBuild / githubWorkflowBuildPreamble += WorkflowStep.Run(
+  List("choco upgrade llvm -y --no-progress", "clang --version"),
+  name = Some("Upgrade LLVM on Windows"),
+  cond = Some("contains(runner.os, 'windows')")
+)
+
 // Windows only runs the native tests on Scala 3, see the exclusions below
 ThisBuild / githubWorkflowOSes := Seq("ubuntu-22.04", "windows-latest")
 
