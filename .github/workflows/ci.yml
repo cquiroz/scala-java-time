@@ -88,12 +88,15 @@ jobs:
           distribution: corretto
           java-version: 11
 
-      - name: Upgrade LLVM on Windows
+      - name: Install LLVM on Windows
         if: contains(runner.os, 'windows')
         shell: bash
         run: |
-          choco upgrade llvm -y --no-progress
-          clang --version
+          curl -fsSL --retry 3 -o llvm.exe https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/LLVM-22.1.8-win64.exe
+          powershell -Command "Start-Process -FilePath .\llvm.exe -ArgumentList '/S','/D=C:\LLVM' -Wait"
+          rm llvm.exe
+          echo 'LLVM_BIN=C:\LLVM\bin' >> "$GITHUB_ENV"
+          /c/LLVM/bin/clang --version | grep 'clang version 22.1.8'
 
       - name: Check that workflows are up to date
         shell: bash
