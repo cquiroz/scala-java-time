@@ -9,7 +9,7 @@ val scala3Next = "3.10.1"
 ThisBuild / scalaVersion       := scala213
 ThisBuild / crossScalaVersions := Seq("2.12.21", scala213, scala3)
 
-ThisBuild / tlBaseVersion := "2.10"
+ThisBuild / tlBaseVersion := "2.11"
 
 ThisBuild / githubWorkflowBuildMatrixFailFast := Some(false)
 
@@ -26,6 +26,21 @@ ThisBuild / githubWorkflowBuildPreamble += WorkflowStep.Use(
   name = Some("Setup Java (corretto@11) for Scala 2 on Native"),
   params = Map("distribution" -> "corretto", "java-version" -> "11"),
   cond = Some("matrix.project == 'rootNative' && matrix.scala != '3'")
+)
+
+// The windows-latest MSVC STL requires Clang 22+, newer than the runner's bundled LLVM.
+// Use the official installer: the Chocolatey feed is flaky and fails silently.
+val llvmWindowsVersion = "22.1.8"
+ThisBuild / githubWorkflowBuildPreamble += WorkflowStep.Run(
+  List(
+    s"curl -fsSL --retry 3 -o llvm.exe https://github.com/llvm/llvm-project/releases/download/llvmorg-$llvmWindowsVersion/LLVM-$llvmWindowsVersion-win64.exe",
+    """powershell -Command "Start-Process -FilePath .\llvm.exe -ArgumentList '/S','/D=C:\LLVM' -Wait"""",
+    "rm llvm.exe",
+    """echo 'LLVM_BIN=C:\LLVM\bin' >> "$GITHUB_ENV"""",
+    s"/c/LLVM/bin/clang --version | grep 'clang version $llvmWindowsVersion'"
+  ),
+  name = Some("Install LLVM on Windows"),
+  cond = Some("contains(runner.os, 'windows')")
 )
 
 // Windows only runs the native tests on Scala 3, see the exclusions below
