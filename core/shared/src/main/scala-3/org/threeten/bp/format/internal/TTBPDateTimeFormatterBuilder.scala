@@ -920,17 +920,9 @@ object TTBPDateTimeFormatterBuilder {
       val inSec: Long            = inSecs
       var inNano: Int            = ChronoField.NANO_OF_SECOND.checkValidIntValue(inNanos)
       Instant.appendIsoSeconds(buf, inSec)
-      if (fractionalDigits == -2) {
-        if (inNano != 0) {
-          buf.append('.')
-          if (inNano % 1000000 == 0)
-            buf.append(Integer.toString((inNano / 1000000) + 1000).substring(1))
-          else if (inNano % 1000 == 0)
-            buf.append(Integer.toString((inNano / 1000) + 1000000).substring(1))
-          else
-            buf.append(Integer.toString(inNano + 1000000000).substring(1))
-        }
-      } else if (fractionalDigits > 0 || (fractionalDigits == -1 && inNano > 0)) {
+      if (fractionalDigits == -2)
+        Instant.appendIsoNanos(buf, inNano)
+      else if (fractionalDigits > 0 || (fractionalDigits == -1 && inNano > 0)) {
         buf.append('.')
         var div: Int = 100000000
         var i: Int   = 0

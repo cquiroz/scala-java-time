@@ -295,6 +295,18 @@ object Instant {
           buf.insert(pos + 1, Math.abs(hi))
     }
   }
+
+  /** Appends the fraction of a second in groups of three digits, or nothing when it is zero. */
+  private[bp] def appendIsoNanos(buf: java.lang.StringBuilder, nanos: Int): Unit =
+    if (nanos != 0) {
+      buf.append('.')
+      if (nanos % 1000000 == 0)
+        buf.append(Integer.toString((nanos / 1000000) + 1000).substring(1))
+      else if (nanos % 1000 == 0)
+        buf.append(Integer.toString((nanos / 1000) + 1000000).substring(1))
+      else
+        buf.append(Integer.toString(nanos + 1000000000).substring(1))
+    }
 }
 
 /**
@@ -1167,15 +1179,7 @@ final class Instant private (private val seconds: Long, private val nanos: Int)
     // Written by hand to keep DateTimeFormatter out of programs that never format
     val buf = new java.lang.StringBuilder(32)
     Instant.appendIsoSeconds(buf, seconds)
-    if (nanos != 0) {
-      buf.append('.')
-      if (nanos % 1000000 == 0)
-        buf.append(Integer.toString((nanos / 1000000) + 1000).substring(1))
-      else if (nanos % 1000 == 0)
-        buf.append(Integer.toString((nanos / 1000) + 1000000).substring(1))
-      else
-        buf.append(Integer.toString(nanos + 1000000000).substring(1))
-    }
+    Instant.appendIsoNanos(buf, nanos)
     buf.append('Z').toString
   }
 
