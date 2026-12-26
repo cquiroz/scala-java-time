@@ -899,7 +899,6 @@ object TTBPDateTimeFormatterBuilder {
   /** Prints or parses an ISO-8601 instant. */
   private[format] object InstantPrinterParser {
     private val SECONDS_PER_10000_YEARS: Long = 146097L * 25L * 86400L
-    private val SECONDS_0000_TO_1970: Long    = ((146097L * 5L) - (30L * 365L + 7L)) * 86400L
   }
 
   private[format] final class InstantPrinterParser private[format] (
@@ -915,42 +914,7 @@ object TTBPDateTimeFormatterBuilder {
         return false
       val inSec: Long            = inSecs
       var inNano: Int            = ChronoField.NANO_OF_SECOND.checkValidIntValue(inNanos)
-      if (inSec >= -InstantPrinterParser.SECONDS_0000_TO_1970) {
-        val zeroSecs: Long     =
-          inSec - InstantPrinterParser.SECONDS_PER_10000_YEARS + InstantPrinterParser.SECONDS_0000_TO_1970
-        val hi: Long           = Math.floorDiv(zeroSecs, InstantPrinterParser.SECONDS_PER_10000_YEARS) + 1
-        val lo: Long           = Math.floorMod(zeroSecs, InstantPrinterParser.SECONDS_PER_10000_YEARS)
-        val ldt: LocalDateTime = LocalDateTime.ofEpochSecond(
-          lo - InstantPrinterParser.SECONDS_0000_TO_1970,
-          0,
-          ZoneOffset.UTC
-        )
-        if (hi > 0)
-          buf.append('+').append(hi)
-        buf.append(ldt)
-        if (ldt.getSecond == 0)
-          buf.append(":00")
-      } else {
-        val zeroSecs: Long     = inSec + InstantPrinterParser.SECONDS_0000_TO_1970
-        val hi: Long           = zeroSecs / InstantPrinterParser.SECONDS_PER_10000_YEARS
-        val lo: Long           = zeroSecs % InstantPrinterParser.SECONDS_PER_10000_YEARS
-        val ldt: LocalDateTime = LocalDateTime.ofEpochSecond(
-          lo - InstantPrinterParser.SECONDS_0000_TO_1970,
-          0,
-          ZoneOffset.UTC
-        )
-        val pos: Int           = buf.length
-        buf.append(ldt)
-        if (ldt.getSecond == 0)
-          buf.append(":00")
-        if (hi < 0)
-          if (ldt.getYear == -10000)
-            buf.replace(pos, pos + 2, java.lang.Long.toString(hi - 1))
-          else if (lo == 0)
-            buf.insert(pos, hi)
-          else
-            buf.insert(pos + 1, Math.abs(hi))
-      }
+      Instant.appendIsoSeconds(buf, inSec)
       if (fractionalDigits == -2) {
         if (inNano != 0) {
           buf.append('.')
