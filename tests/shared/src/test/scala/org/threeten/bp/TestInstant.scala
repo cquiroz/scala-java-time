@@ -33,6 +33,7 @@ package org.threeten.bp
 
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.BeforeAndAfter
+import org.threeten.bp.format.DateTimeFormatter
 import org.threeten.bp.format.DateTimeParseException
 import org.threeten.bp.temporal.ChronoField.{
   INSTANT_SECONDS,
@@ -1774,6 +1775,24 @@ class TestInstant
       case _                                               =>
         fail()
     }
+  }
+
+  test("toString matches ISO_INSTANT") {
+    val dateTimes = List(
+      LocalDateTime.of(9999, 12, 31, 23, 59, 59),
+      LocalDateTime.of(10000, 1, 1, 0, 0),
+      LocalDateTime.of(123456, 7, 8, 9, 10, 11, 120000000),
+      LocalDateTime.of(-1, 1, 1, 0, 0, 0, 123456000),
+      LocalDateTime.of(-9999, 1, 1, 0, 0),
+      LocalDateTime.of(-10000, 1, 1, 0, 0),
+      LocalDateTime.of(-10000, 6, 1, 0, 0, 1),
+      LocalDateTime.of(-10001, 12, 31, 23, 59, 59),
+      LocalDateTime.of(-20000, 1, 1, 0, 0),
+      LocalDateTime.of(-123456, 7, 8, 9, 10)
+    )
+    val instants  = data_toString.map(_.head.asInstanceOf[Instant]) ++
+      dateTimes.map(_.toInstant(ZoneOffset.UTC))
+    instants.foreach(i => assertEquals(i.toString, DateTimeFormatter.ISO_INSTANT.format(i)))
   }
 
   test("parse") {

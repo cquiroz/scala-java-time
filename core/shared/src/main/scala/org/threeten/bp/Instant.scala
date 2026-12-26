@@ -263,6 +263,38 @@ object Instant {
     else
       new Instant(seconds, nanoOfSecond)
 
+  /** Appends the ISO-8601 date and time of the given epoch second, in UTC and without fraction. */
+  private[bp] def appendIsoSeconds(buf: java.lang.StringBuilder, seconds: Long): Unit = {
+    val secondsPer10000Years: Long = 146097L * 25L * 86400L
+    val seconds0000To1970: Long    = ((146097L * 5L) - (30L * 365L + 7L)) * 86400L
+    if (seconds >= -seconds0000To1970) {
+      val zeroSecs: Long     = seconds - secondsPer10000Years + seconds0000To1970
+      val hi: Long           = Math.floorDiv(zeroSecs, secondsPer10000Years) + 1
+      val lo: Long           = Math.floorMod(zeroSecs, secondsPer10000Years)
+      val ldt: LocalDateTime = LocalDateTime.ofEpochSecond(lo - seconds0000To1970, 0, ZoneOffset.UTC)
+      if (hi > 0)
+        buf.append('+').append(hi)
+      buf.append(ldt)
+      if (ldt.getSecond == 0)
+        buf.append(":00")
+    } else {
+      val zeroSecs: Long     = seconds + seconds0000To1970
+      val hi: Long           = zeroSecs / secondsPer10000Years
+      val lo: Long           = zeroSecs % secondsPer10000Years
+      val ldt: LocalDateTime = LocalDateTime.ofEpochSecond(lo - seconds0000To1970, 0, ZoneOffset.UTC)
+      val pos: Int           = buf.length
+      buf.append(ldt)
+      if (ldt.getSecond == 0)
+        buf.append(":00")
+      if (hi < 0)
+        if (ldt.getYear == -10000)
+          buf.replace(pos, pos + 2, java.lang.Long.toString(hi - 1))
+        else if (lo == 0)
+          buf.insert(pos, hi)
+        else
+          buf.insert(pos + 1, Math.abs(hi))
+    }
+  }
 }
 
 /**
@@ -1131,6 +1163,20 @@ final class Instant private (private val seconds: Long, private val nanos: Int)
    * @return
    *   an ISO-8601 representation of this instant, not null
    */
-  override def toString: String = DateTimeFormatter.ISO_INSTANT.format(this)
+  override def toString: String = {
+    // Written by hand to keep DateTimeFormatter out of programs that never format
+    val buf = new java.lang.StringBuilder(32)
+    Instant.appendIsoSeconds(buf, seconds)
+    if (nanos != 0) {
+      buf.append('.')
+      if (nanos % 1000000 == 0)
+        buf.append(Integer.toString((nanos / 1000000) + 1000).substring(1))
+      else if (nanos % 1000 == 0)
+        buf.append(Integer.toString((nanos / 1000) + 1000000).substring(1))
+      else
+        buf.append(Integer.toString(nanos + 1000000000).substring(1))
+    }
+    buf.append('Z').toString
+  }
 
 }
