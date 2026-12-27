@@ -44,14 +44,14 @@ ThisBuild / githubWorkflowBuildPreamble += WorkflowStep.Run(
 )
 
 // Windows only runs the native tests on Scala 3, see the exclusions below
-ThisBuild / githubWorkflowOSes := Seq("ubuntu-22.04", "windows-latest")
+ThisBuild / githubWorkflowOSes := Seq("ubuntu-24.04", "windows-latest")
 
 ThisBuild / githubWorkflowSbtCommand := "./sbt"
 
 ThisBuild / githubWorkflowBuildMatrixExclusions ++= Seq(
   MatrixExclude(Map("scala" -> "3", "project" -> "rootJVM")), // TODO
   MatrixExclude(
-    Map("scala" -> "3", "project" -> "rootNative", "os" -> "ubuntu-22.04")
+    Map("scala" -> "3", "project" -> "rootNative", "os" -> "ubuntu-24.04")
   ), // run on macOS instead
   MatrixExclude(Map("os" -> "windows-latest", "project" -> "rootJS")),
   MatrixExclude(Map("os" -> "windows-latest", "project" -> "rootJVM")),
