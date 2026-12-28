@@ -341,15 +341,15 @@ final class TTBPSimpleDateTimeTextProvider extends TTBPDateTimeTextProvider {
     } else if (field eq IsoFields.QUARTER_OF_YEAR) {
       val itemS    =
         new TTBPSimpleDateTimeTextProvider.LocaleStore.ArrayItem(Array("Q1", "Q2", "Q3", "Q4"),
-                                                                 start = 1,
-                                                                 end = 5,
-                                                                 offset = 0
+                                                                 start = 0,
+                                                                 end = 4,
+                                                                 offset = 1
         )
       val itemF    = new TTBPSimpleDateTimeTextProvider.LocaleStore.ArrayItem(
         Array("1st quarter", "2nd quarter", "3rd quarter", "4th quarter"),
-        start = 1,
-        end = 5,
-        offset = 0
+        start = 0,
+        end = 4,
+        offset = 1
       )
       val styleMap =
         Map[TextStyle, TTBPSimpleDateTimeTextProvider.LocaleStore.ArrayItem](

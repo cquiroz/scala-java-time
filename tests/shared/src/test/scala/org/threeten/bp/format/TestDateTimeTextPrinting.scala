@@ -37,6 +37,7 @@ import java.lang.Long
 import org.scalatest.funsuite.AnyFunSuite
 import org.threeten.bp.{ AssertionsHelper, LocalDateTime, Month }
 import org.threeten.bp.temporal.ChronoField.{ DAY_OF_MONTH, DAY_OF_WEEK, MONTH_OF_YEAR }
+import org.threeten.bp.temporal.IsoFields.QUARTER_OF_YEAR
 import org.threeten.bp.temporal.TemporalField
 
 /** Test text printing. */
@@ -75,7 +76,15 @@ class TestDateTimeTextPrinting extends AnyFunSuite with AssertionsHelper {
       List(MONTH_OF_YEAR, TextStyle.FULL, 1, "January"),
       List(MONTH_OF_YEAR, TextStyle.FULL, 12, "December"),
       List(MONTH_OF_YEAR, TextStyle.SHORT, 1, "Jan"),
-      List(MONTH_OF_YEAR, TextStyle.SHORT, 12, "Dec")
+      List(MONTH_OF_YEAR, TextStyle.SHORT, 12, "Dec"),
+      List(QUARTER_OF_YEAR, TextStyle.FULL, 1, "1st quarter"),
+      List(QUARTER_OF_YEAR, TextStyle.FULL, 2, "2nd quarter"),
+      List(QUARTER_OF_YEAR, TextStyle.FULL, 3, "3rd quarter"),
+      List(QUARTER_OF_YEAR, TextStyle.FULL, 4, "4th quarter"),
+      List(QUARTER_OF_YEAR, TextStyle.SHORT, 1, "Q1"),
+      List(QUARTER_OF_YEAR, TextStyle.SHORT, 2, "Q2"),
+      List(QUARTER_OF_YEAR, TextStyle.SHORT, 3, "Q3"),
+      List(QUARTER_OF_YEAR, TextStyle.SHORT, 4, "Q4")
     )
 
   test("appendText2arg_print") {

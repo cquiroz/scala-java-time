@@ -36,6 +36,7 @@ import org.threeten.bp.AssertionsHelper
 import org.threeten.bp.temporal.ChronoField.DAY_OF_MONTH
 import org.threeten.bp.temporal.ChronoField.DAY_OF_WEEK
 import org.threeten.bp.temporal.ChronoField.MONTH_OF_YEAR
+import org.threeten.bp.temporal.IsoFields.QUARTER_OF_YEAR
 import java.util.Locale
 
 import org.threeten.bp.temporal.TemporalField
@@ -192,6 +193,24 @@ class TestTextParser extends AnyFunSuite with GenTestPrinterParser with Assertio
       val newPos: Int                                        = pp.parse(parseContext, input, 0)
       assertEquals(newPos, input.length)
       assertParsed(parseContext, field, value.toLong)
+    }
+  }
+
+  test("test_parseText_quarter") {
+    List(
+      (TextStyle.FULL, 1, "1st quarter"),
+      (TextStyle.FULL, 4, "4th quarter"),
+      (TextStyle.SHORT, 1, "Q1"),
+      (TextStyle.SHORT, 4, "Q4")
+    ).foreach { case (style, value, input) =>
+      super.beforeEach()
+      val pp: TTBPDateTimeFormatterBuilder.TextPrinterParser =
+        new TTBPDateTimeFormatterBuilder.TextPrinterParser(QUARTER_OF_YEAR,
+                                                           style,
+                                                           TestTextParser.PROVIDER
+        )
+      assertEquals(pp.parse(parseContext, input, 0), input.length)
+      assertParsed(parseContext, QUARTER_OF_YEAR, value.toLong)
     }
   }
 
